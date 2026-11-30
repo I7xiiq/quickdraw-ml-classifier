@@ -1,54 +1,39 @@
-<div align="center">
+# 🎨 Quick, Draw! Sketch Classifier
 
-# 🎨 Quick, Draw! — 345-Class Doodle Classifier
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-SGDClassifier-F7931E?style=for-the-badge&logo=scikit-learn&logoColor=white)](https://scikit-learn.org/)
+[![Flask](https://img.shields.io/badge/Flask-Web%20App-000000?style=for-the-badge&logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
+[![GitHub Repo](https://img.shields.io/badge/GitHub-I7xiiq%2Fquickdraw--ml--classifier-6366F1?style=for-the-badge&logo=github&logoColor=white)](https://github.com/I7xiiq/quickdraw-ml-classifier)
 
-**Can a classical Machine Learning model recognize 345 hand-drawn doodles from 28×28 pixels?**
+**Real-time hand-drawn sketch recognition across 345 Quick, Draw! categories**, powered by **HOG (Histogram of Oriented Gradients)** feature extraction, a **Stochastic Gradient Descent (`SGDClassifier`)** model, and an interactive **Flask + HTML5 Canvas** web application.
 
-![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-F7931E?style=for-the-badge&logo=scikit-learn&logoColor=white)
-![NumPy](https://img.shields.io/badge/NumPy-013243?style=for-the-badge&logo=numpy&logoColor=white)
-![Google Colab](https://img.shields.io/badge/Google%20Colab-F9AB00?style=for-the-badge&logo=googlecolab&logoColor=black)
-![Status](https://img.shields.io/badge/Status-In%20Progress-00C853?style=for-the-badge)
-
-</div>
+**Created by:** **AHMED MAGD**
 
 ---
 
-## 💡 Project Overview
-This project builds an end-to-end **Machine Learning & Computer Vision** pipeline to classify **345 doodle categories** from Google's [Quick, Draw! Dataset](https://quickdraw.withgoogle.com/data).
+## ✨ Key Features
 
-Instead of jumping straight into heavy Deep Learning, this repository follows a disciplined, step-by-step approach: **establishing a fast classical ML baseline first**, then systematically measuring how **Feature Engineering (HOG, PCA)** and **Neural Networks (CNN)** improve accuracy.
-
----
-
-## 📊 Dataset at a Glance
-
-| Property | Value |
-| :--- | :--- |
-| **Total Images** | `79,350` grayscale doodles |
-| **Categories** | `345` classes (`230` samples/class — 100% balanced) |
-| **Resolution** | `28 × 28` pixels (`784` flattened features) |
-| **Train / Test Split** | `63,480` Train (80%) / `15,870` Test (20%) — *Stratified* |
-| **Pixel Range** | Normalized `[0.0, 1.0]` (`float32`) |
+- **345-Class Sketch Recognition:** Predicts real-time probabilities across 345 categories from the Quick, Draw! dataset (`quickdraw_230.npz`).
+- **Shape-Aware Feature Engineering:** Extracts edge and gradient orientations via **HOG** instead of relying purely on raw pixel positions.
+- **Live Canvas-to-28×28 Preprocessing:** Automatically inverts colors, crops the drawing bounding box, centers it on a square canvas, resizes to `28×28`, and displays a live preview of what the model sees.
+- **Version-Independent Weight Export (`model_weights.npz`):** Exports `coef_` and `intercept_` into pure NumPy arrays so inference runs cleanly across Python / `scikit-learn` versions without pickle compatibility errors.
+- **Modern Interactive Web UI:** Dark glassmorphism interface supporting mouse and touch drawing, adjustable brush size, **Undo**, **Clear**, and **Top-5** probability bars.
 
 ---
 
-## ⚙️ Pipeline Architecture
+## 🧠 System Architecture & Pipeline
 
 ```text
-[Raw .npy Data (345 classes)]
-            │
-            ▼
-[1. Data Acquisition]  ──► Compressed balanced subset (quickdraw_230.npz)
-            │
-            ▼
-[2. Exploratory EDA]   ──► Sparsity check, class balance, average doodle images
-            │
-            ▼
-[3. Preprocessing]     ──► float32 normalization [0, 1] + Stratified 80/20 split
-            │
-            ▼
-[4. Baseline Model]    ──► SGDClassifier on raw pixels (Benchmark)
-            │
-            ▼
-[5. Feature & Model Lab] ─► HOG (Edges) + PCA (Compression) ──► CNN (GPU)
+[HTML5 Canvas Sketch]
+        │
+        ▼ (Base64 PNG via POST /predict)
+[Image Preprocessing: Grayscale → Invert → Crop BBox → Center → 28×28]
+        │
+        ▼
+[HOG Feature Extraction: 9 orientations, (7,7) cells, (2,2) block]
+        │
+        ▼
+[Linear Inference: scores = features @ COEF.T + INTERCEPT → Top-5 Probabilities]
+        │
+        ▼
+[Flask JSON Response → Live Top-5 Bars + 28×28 Preview]
