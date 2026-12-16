@@ -18,6 +18,7 @@
       --success: #10b981;
     }
 
+    /* Reset box model across all elements */
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
@@ -449,7 +450,7 @@
     <header>
       <div class="brand">
         <h1>Draw Anything... AI Will Guess</h1>
-        <p>345 Quick, Draw! Classes — Powered by HOG + SGD Classifier</p>
+        <p>345 Quick, Draw! Classes (1,000/class) — Powered by HOG + SGD Classifier</p>
       </div>
       <div class="header-actions">
         <div class="author-badge">BY <span>|</span> AHMED MAGD</div>
@@ -543,12 +544,14 @@
     let strokes = [];
     let currentStroke = null;
 
+    // Fill canvas with a solid white background
     function resetCanvas() {
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
     resetCanvas();
 
+    // Re-render all recorded strokes on the canvas
     function redraw() {
       resetCanvas();
       ctx.strokeStyle = "#111827";
@@ -566,6 +569,7 @@
       }
     }
 
+    // Map pointer or touch coordinates to internal canvas resolution
     function getPos(e) {
       const rect = canvas.getBoundingClientRect();
       const clientX = e.touches ? e.touches[0].clientX : e.clientX;
@@ -623,6 +627,7 @@
       else document.getElementById("clearBtn").click();
     };
 
+    // Send canvas snapshot to Flask backend and render Top-5 probabilities
     async function predict() {
       document.getElementById("statusText").textContent = "Analyzing...";
       try {
